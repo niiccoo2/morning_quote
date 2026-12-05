@@ -1,89 +1,82 @@
+// GxEPD2_HelloWorld.ino by Jean-Marc Zingg
 //
-// Library function test
-// Test functions and boundary conditions
+// Display Library example for SPI e-paper panels from Dalian Good Display and boards from Waveshare.
+// Requires HW SPI and Adafruit_GFX. Caution: the e-paper panels require 3.3V supply AND data lines!
 //
-#include <bb_epaper.h>
-BBEPAPER epd(EP295_128x296);
-#include "Roboto_Thin_48.h"
-// Our C6 epaper PCB
-#define CS_PIN 2
-#define DC_PIN 3
-#define RESET_PIN 5
-#define BUSY_PIN 4
-#define CLK_PIN 1
-#define MOSI_PIN 0
-#define POWER_PIN -1
-#define BUTTON1 18
-#define BUTTON2 19
-#define SDA_PIN 7
-#define SCL_PIN 6
+// Display Library based on Demo Example from Good Display: https://www.good-display.com/companyfile/32/
+//
+// Author: Jean-Marc Zingg
+//
+// Version: see library.properties
+//
+// Library: https://github.com/ZinggJM/GxEPD2
 
-// Custom font clipping test
-void test1()
-{
-  Serial.print("Custom font upper edge clipping test: ");
-  epd.fillScreen(BBEP_WHITE);
-  epd.setTextColor(BBEP_BLACK, BBEP_WHITE);
-  epd.setCursor(0, 10); // text needs to be clipped above the top of the display area
-  epd.setFont(Roboto_Thin_48);
-  epd.print("Test");
-  epd.writePlane();
-  epd.refresh(REFRESH_FULL, true);
-  Serial.println(" PASS"); // if it didn't crash, it passed
-  Serial.print("Custom font right edge clipping test: ");
-  epd.setCursor(epd.width() - 30, 10); // text needs to be clipped above the top of the display area
-  epd.print("Test");
-  epd.writePlane();
-  epd.refresh(REFRESH_FULL, true);
-  Serial.println(" PASS"); // if it didn't crash, it passed
-  Serial.print("Custom font lower right corner clipping test: ");
-  epd.setCursor(epd.width() - 30, epd.height() + 10);
-  epd.print("Test");
-  epd.writePlane();
-  epd.refresh(REFRESH_FULL, true);
-  Serial.println(" PASS"); // if it didn't crash, it passed
-}
-// Built-in font clipping test
-void test2()
-{
-  Serial.print("Buit-in font upper edge clipping test: ");
-  epd.fillScreen(BBEP_WHITE);
-  epd.setTextColor(BBEP_BLACK, BBEP_WHITE);
-  epd.setCursor(0, -10); // text needs to be clipped above the top of the display area
-  epd.setFont(FONT_12x16);
-  epd.print("Test");
-  epd.writePlane();
-  epd.refresh(REFRESH_FULL, true);
-  Serial.println(" PASS"); // if it didn't crash, it passed
-  Serial.print("Buit-in font right edge clipping test: ");
-  epd.setCursor(epd.width() - 30, 0); // text needs to be clipped above the top of the display area
-  epd.print("Test");
-  epd.writePlane();
-  epd.refresh(REFRESH_FULL, true);
-  Serial.println(" PASS"); // if it didn't crash, it passed
-  Serial.print("Buit-in font lower right corner clipping test: ");
-  epd.setCursor(epd.width() - 30, epd.height() - 8);
-  epd.print("Test");
-  epd.writePlane();
-  epd.refresh(REFRESH_FULL, true);
-  Serial.println(" PASS"); // if it didn't crash, it passed
-}
+// Supporting Arduino Forum Topics (closed, read only):
+// Good Display ePaper for Arduino: https://forum.arduino.cc/t/good-display-epaper-for-arduino/419657
+// Waveshare e-paper displays with SPI: https://forum.arduino.cc/t/waveshare-e-paper-displays-with-spi/467865
+//
+// Add new topics in https://forum.arduino.cc/c/using-arduino/displays/23 for new questions and issues
 
-void test3()
-{
-}
+// see GxEPD2_wiring_examples.h for wiring suggestions and examples
+// if you use a different wiring, you need to adapt the constructor parameters!
+
+// uncomment next line to use class GFX of library GFX_Root instead of Adafruit_GFX
+// #include <GFX.h>
+
+#include <GxEPD2_BW.h>
+#include <GxEPD2_3C.h>
+#include <GxEPD2_4C.h>
+#include <GxEPD2_7C.h>
+#include <Fonts/FreeMonoBold9pt7b.h>
+
+// select the display class and display driver class in the following file (new style):
+#include "GxEPD2_display_selection_new_style.h"
+
+// alternately you can copy the constructor from GxEPD2_display_selection.h or GxEPD2_display_selection_added.h to here
+// e.g. for Wemos D1 mini:
+// GxEPD2_BW<GxEPD2_154_D67, GxEPD2_154_D67::HEIGHT> display(GxEPD2_154_D67(/*CS=D8*/ SS, /*DC=D3*/ 0, /*RST=D4*/ 2, /*BUSY=D2*/ 4)); // GDEH0154D67
+
+// for handling alternative SPI pins (ESP32, RP2040) see example GxEPD2_Example.ino
+
+void helloWorld();
+
 void setup()
 {
-  Serial.begin(115200);
-  delay(3000); // wait for CDC-Serial
-  Serial.println("bb_epaper function tests");
-  epd.initIO(DC_PIN, RESET_PIN, BUSY_PIN, CS_PIN, MOSI_PIN, CLK_PIN);
-  epd.allocBuffer();
-  test1();
-  test2();
-  test3();
-} /* setup() */
+  pinMode(2, OUTPUT);
+  digitalWrite(2, LOW);
+  // display.init(115200); // default 10ms reset pulse, e.g. for bare panels with DESPI-C02
+  display.init(115200, true, 2, false); // USE THIS for Waveshare boards with "clever" reset circuit, 2ms reset pulse
+  helloWorld();
+  display.hibernate();
+}
+
+const char HelloWorld[] = "Hello World!";
+
+void helloWorld()
+{
+  display.setRotation(1);
+  display.setFont(&FreeMonoBold9pt7b);
+  display.setTextColor(GxEPD_BLACK);
+  int16_t tbx, tby;
+  uint16_t tbw, tbh;
+  display.getTextBounds(HelloWorld, 0, 0, &tbx, &tby, &tbw, &tbh);
+  // center the bounding box by transposition of the origin:
+  uint16_t x = ((display.width() - tbw) / 2) - tbx;
+  uint16_t y = ((display.height() - tbh) / 2) - tby;
+  display.setFullWindow();
+  display.firstPage();
+  do
+  {
+    display.fillScreen(GxEPD_WHITE);
+    display.setCursor(x, y);
+    display.print(HelloWorld);
+  } while (display.nextPage());
+}
 
 void loop()
 {
-} /* loop() */
+  digitalWrite(2, HIGH);
+  delay(1000);
+  digitalWrite(2, LOW);
+  delay(1000);
+};
