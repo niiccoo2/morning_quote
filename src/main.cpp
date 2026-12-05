@@ -43,12 +43,11 @@ void helloWorld();
 void setup()
 {
   pinMode(2, OUTPUT);
-  digitalWrite(2, LOW);
+  digitalWrite(2, HIGH);
   // display.init(115200); // default 10ms reset pulse, e.g. for bare panels with DESPI-C02
   display.init(115200, true, 2, false); // USE THIS for Waveshare boards with "clever" reset circuit, 2ms reset pulse
   helloWorld();
   display.hibernate();
-  digitalWrite(2, LOW);
 }
 
 const char HelloWorld[] = "Hello World!";
