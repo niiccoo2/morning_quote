@@ -54,7 +54,7 @@ const char HelloWorld[] = "Hello World!";
 
 void helloWorld()
 {
-  display.setRotation(1);
+  display.setRotation(3);
   display.setFont(&FreeMonoBold9pt7b);
   display.setTextColor(GxEPD_BLACK);
   int16_t tbx, tby;
