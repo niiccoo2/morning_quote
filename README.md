@@ -11,9 +11,10 @@ Got the screen working, should be easy from now on. Here are the remaining thing
 - [x] Get LED off (the pin was inverted, HIGH makes LED off)
 - [x] Get text flipped
 - [x] Test text wrapping
-- [ ] Connect to WiFi
-  - [ ] Have vars for ssid and password SECRET
+- [x] Connect to WiFi
+  - [x] Have vars for ssid and password SECRET
 - [ ] Sync clock
+- [ ] For this, we should just somehow use internet to fix how long until 4am next day
 - [ ] Fetch quote and weather
   - [ ] Weather
     - [ ] High
@@ -23,6 +24,7 @@ Got the screen working, should be easy from now on. Here are the remaining thing
     - [ ] Rain
     - [ ] Have vars for location
   - [ ] Quote
+- [ ] Display date
 - [ ] Set up sleeping logic
 - [ ] Read battery voltage
 - [ ] Tell you when to charge
@@ -31,7 +33,7 @@ Did some math and if my calculations are correct, it will last 720 days on one c
 
 Very useful message for how to hide secrets. I knew this was what I wanted, but wasn't really sure how:
 
-```Edit: u/ddl_smurf correctly said that the src directory should be used instead of include - fixed.
+````Edit: u/ddl_smurf correctly said that the src directory should be used instead of include - fixed.
 
 Use exactly the same approach.
 
@@ -49,3 +51,4 @@ To achieve something similar in the PlatformIO,
 
 There's no magic involved, these are plain C defines.```
 
+````
