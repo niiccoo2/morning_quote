@@ -48,6 +48,7 @@ void setup()
   display.init(115200, true, 2, false); // USE THIS for Waveshare boards with "clever" reset circuit, 2ms reset pulse
   helloWorld();
   display.hibernate();
+  digitalWrite(2, LOW);
 }
 
 const char HelloWorld[] = "Hello World!";
