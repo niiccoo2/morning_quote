@@ -23,9 +23,8 @@
 #include <ESP8266WiFi.h> // Include the Wi-Fi library
 #include <ESP8266HTTPClient.h>
 #include <secrets.h>
-
-// uncomment next line to use class GFX of library GFX_Root instead of Adafruit_GFX
-// #include <GFX.h>
+#include <ArduinoJson.h>
+#include <stdlib.h> /* atoi */
 
 #include <GxEPD2_BW.h>
 #include <GxEPD2_3C.h>
@@ -44,6 +43,9 @@
 
 void displayData(String weatherResponse);
 String readWeather(const char *serverName);
+String cleanWeather(String dirtyWeather);
+String convert24TimeTo12(String inputTime);
+String split(String inputString, String delimiter, int whatFreakingNumberIWantBecauseICantReturnAnArray);
 
 // TODO MAKE SECRET
 const char *ssid = SECRET_WIFI_SSID;         // The SSID (name) of the Wi-Fi network you want to connect to
@@ -73,7 +75,7 @@ void setup()
 
   String weatherResponse = readWeather(forecastServer);
 
-  displayData(weatherResponse);
+  displayData(cleanWeather(weatherResponse));
   display.hibernate();
 }
 
@@ -82,11 +84,7 @@ String readWeather(const char *serverName)
   WiFiClient client;
   HTTPClient http;
 
-  // Your IP address with path or Domain name with URL path
   http.begin(client, serverName);
-
-  // If you need Node-RED/server authentication, insert user and password below
-  // http.setAuthorization("REPLACE_WITH_SERVER_USERNAME", "REPLACE_WITH_SERVER_PASSWORD");
 
   // Send HTTP POST request
   int httpResponseCode = http.GET();
@@ -112,7 +110,54 @@ String readWeather(const char *serverName)
 
 String cleanWeather(String dirtyWeather)
 {
-  return "";
+  JsonDocument doc;
+  deserializeJson(doc, dirtyWeather);
+
+  return convert24TimeTo12(doc["daily"]["sunrise"]);
+};
+
+String convert24TimeTo12(String inputTime) // example of desired conversion: "2026-12-05T06:59" => 6:59AM
+{
+  String rawTime = split(inputTime, "T", 1);
+  String output = "";
+
+  int hour = atoi(split(inputTime, ":", 0).c_str());
+  int minute = atoi(split(inputTime, ":", 1).c_str());
+
+  if (hour > 12)
+  {
+    hour = hour - 12;
+    output = String(hour) + String(":") + String(minute) + String("PM");
+  }
+  else
+  {
+    output = String(hour) + String(":") + String(minute) + String("AM");
+  }
+
+  return String(hour);
+};
+
+String split(String inputString, String delimiter, int whatFreakingNumberIWantBecauseICantReturnAnArray)
+{ // only will split up to 20 times. Can probably fix, but too much work. Also should really return everything, but still too much work
+  String strs[20];
+  int StringCount = 0;
+
+  while (inputString.length() > 0)
+  {
+    int index = inputString.indexOf(delimiter);
+    if (index == -1) // No space found
+    {
+      strs[StringCount++] = inputString;
+      break;
+    }
+    else
+    {
+      strs[StringCount++] = inputString.substring(0, index);
+      inputString = inputString.substring(index + 1);
+    }
+  }
+
+  return strs[whatFreakingNumberIWantBecauseICantReturnAnArray];
 };
 
 void displayData(String weatherResponse)
