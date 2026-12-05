@@ -1,4 +1,4 @@
-### Build Journal
+# Build Journal
 
 CS means Chip Select. Put it on a ground if there is only one device on SPI bus.
 
@@ -8,9 +8,44 @@ Found [this](https://github.com/ZinggJM/GxEPD2/tree/master) library and seems li
 
 Got the screen working, should be easy from now on. Here are the remaining things to do:
 
-- [ ] Get text flipped
+- [x] Get LED off (the pin was inverted, HIGH makes LED off)
+- [x] Get text flipped
+- [x] Test text wrapping
 - [ ] Connect to WiFi
+  - [ ] Have vars for ssid and password SECRET
+- [ ] Sync clock
 - [ ] Fetch quote and weather
+  - [ ] Weather
+    - [ ] High
+    - [ ] Low
+    - [ ] Sunrise
+    - [ ] Sunset
+    - [ ] Rain
+    - [ ] Have vars for location
+  - [ ] Quote
 - [ ] Set up sleeping logic
 - [ ] Read battery voltage
 - [ ] Tell you when to charge
+
+Did some math and if my calculations are correct, it will last 720 days on one charge, which is crazy. I don't know if I did anything wrong, but if correct, that is awesome.
+
+Very useful message for how to hide secrets. I knew this was what I wanted, but wasn't really sure how:
+
+```Edit: u/ddl_smurf correctly said that the src directory should be used instead of include - fixed.
+
+Use exactly the same approach.
+
+The arduino_secrets.h is a plain header file which is treated like a bit of a special case by the Arduino IDE.
+
+To achieve something similar in the PlatformIO,
+
+    create a secrets.h header somewhere in your project's src directory.
+
+    add your secrets to the header (roughly #define SECRET_WIFI_SSID "ssid")
+
+    add srcsecrets.h to your .gitignore to make sure you're not committing your headers
+
+    #include your secrets.h wherever you need the secrets
+
+There's no magic involved, these are plain C defines.```
+
