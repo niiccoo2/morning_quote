@@ -28,6 +28,7 @@ Got the screen working, should be easy from now on. Here are the remaining thing
 - [ ] Set up sleeping logic
 - [ ] Read battery voltage
 - [ ] Tell you when to charge
+- [ ] Add meal of the day
 
 Did some math and if my calculations are correct, it will last 720 days on one charge, which is crazy. I don't know if I did anything wrong, but if correct, that is awesome.
 

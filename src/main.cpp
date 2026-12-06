@@ -43,7 +43,7 @@
 
 void displayData(String weatherResponse);
 String readWeather(const char *serverName);
-String cleanWeather(String dirtyWeather);
+void printCleanWeather();
 String convert24TimeTo12(String inputTime);
 String split(String inputString, String delimiter, int whatFreakingNumberIWantBecauseICantReturnAnArray);
 
@@ -73,9 +73,8 @@ void setup()
     delay(5000);
   }
 
-  String weatherResponse = readWeather(forecastServer);
+  printCleanWeather();
 
-  displayData(cleanWeather(weatherResponse));
   display.hibernate();
 }
 
@@ -108,12 +107,14 @@ String readWeather(const char *serverName)
   return payload;
 }
 
-String cleanWeather(String dirtyWeather)
+void printCleanWeather()
 {
-  JsonDocument doc;
-  deserializeJson(doc, dirtyWeather);
+  String weatherResponse = readWeather(forecastServer);
 
-  return convert24TimeTo12(doc["daily"]["sunrise"]);
+  JsonDocument doc;
+  deserializeJson(doc, weatherResponse);
+
+  displayData(convert24TimeTo12(doc["daily"]["sunrise"]));
 };
 
 String convert24TimeTo12(String inputTime) // example of desired conversion: "2026-12-05T06:59" => 6:59AM
@@ -121,20 +122,26 @@ String convert24TimeTo12(String inputTime) // example of desired conversion: "20
   String rawTime = split(inputTime, "T", 1);
   String output = "";
 
-  int hour = atoi(split(inputTime, ":", 0).c_str());
-  int minute = atoi(split(inputTime, ":", 1).c_str());
+  int hour = atoi(split(rawTime, ":", 0).c_str());
+  int minute = atoi(split(rawTime, ":", 1).c_str());
+  String niceMinute = ""; // will have a second zero added if needed
+
+  if (minute < 10)
+  { // add a second zero to minutes if needed
+    niceMinute = String("0") + String(minute);
+  }
 
   if (hour > 12)
   {
     hour = hour - 12;
-    output = String(hour) + String(":") + String(minute) + String("PM");
+    output = String(hour) + String(":") + niceMinute + String("PM");
   }
   else
   {
-    output = String(hour) + String(":") + String(minute) + String("AM");
+    output = String(hour) + String(":") + niceMinute + String("AM");
   }
 
-  return String(hour);
+  return output;
 };
 
 String split(String inputString, String delimiter, int whatFreakingNumberIWantBecauseICantReturnAnArray)
