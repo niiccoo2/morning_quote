@@ -34,7 +34,7 @@ Did some math and if my calculations are correct, it will last 720 days on one c
 
 Very useful message for how to hide secrets. I knew this was what I wanted, but wasn't really sure how:
 
-````Edit: u/ddl_smurf correctly said that the src directory should be used instead of include - fixed.
+```Edit: u/ddl_smurf correctly said that the src directory should be used instead of include - fixed.
 
 Use exactly the same approach.
 
@@ -50,6 +50,8 @@ To achieve something similar in the PlatformIO,
 
     #include your secrets.h wherever you need the secrets
 
-There's no magic involved, these are plain C defines.```
+There's no magic involved, these are plain C defines.
 
-````
+```
+
+Now gotta figure out how to run multiple display commands without clearing the screen. Aghhhh, why is this so hard...

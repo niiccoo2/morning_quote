@@ -41,7 +41,7 @@
 
 // for handling alternative SPI pins (ESP32, RP2040) see example GxEPD2_Example.ino
 
-void displayData(String weatherResponse);
+void displayData(String weatherResponse, uint16_t x = -1, uint16_t y = -1);
 String readWeather(const char *serverName);
 void printCleanWeather();
 String convert24TimeTo12(String inputTime);
@@ -74,6 +74,9 @@ void setup()
   }
 
   printCleanWeather();
+
+  // display.setCursor(100, 300);
+  // display.print("Does this john work?");
 
   display.hibernate();
 }
@@ -114,7 +117,11 @@ void printCleanWeather()
   JsonDocument doc;
   deserializeJson(doc, weatherResponse);
 
-  displayData(convert24TimeTo12(doc["daily"]["sunrise"]));
+  String sunRise = String("Sunrise: ") + convert24TimeTo12(doc["daily"]["sunrise"]);
+  String sunSet = String("Sunset: ") + convert24TimeTo12(doc["daily"]["sunset"]);
+
+  displayData(sunRise, -1, 200); // -1 is the default, but says to center it. Not sure if there is a better way to tell it to just use default...
+  displayData(sunSet, -1, 220);
 };
 
 String convert24TimeTo12(String inputTime) // example of desired conversion: "2026-12-05T06:59" => 6:59AM
@@ -167,7 +174,7 @@ String split(String inputString, String delimiter, int whatFreakingNumberIWantBe
   return strs[whatFreakingNumberIWantBecauseICantReturnAnArray];
 };
 
-void displayData(String weatherResponse)
+void displayData(String weatherResponse, uint16_t x, uint16_t y)
 {
   display.setRotation(3);
   display.setFont(&FreeMonoBold9pt7b);
@@ -176,8 +183,15 @@ void displayData(String weatherResponse)
   uint16_t tbw, tbh;
   display.getTextBounds(weatherResponse, 0, 0, &tbx, &tby, &tbw, &tbh);
   // center the bounding box by transposition of the origin:
-  uint16_t x = ((display.width() - tbw) / 2) - tbx;
-  uint16_t y = ((display.height() - tbh) / 2) - tby;
+  if (x == uint16_t(-1))
+  {
+    x = ((display.width() - tbw) / 2) - tbx;
+  }
+  if (y == uint16_t(-1))
+  {
+    y = ((display.height() - tbh) / 2) - tby;
+  }
+
   display.setFullWindow();
   display.firstPage();
   do
