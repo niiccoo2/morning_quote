@@ -17,12 +17,12 @@ Got the screen working, should be easy from now on. Here are the remaining thing
 - [ ] For this, we should just somehow use internet to fix how long until 4am next day
 - [ ] Fetch quote and weather
   - [ ] Weather
-    - [ ] High
-    - [ ] Low
-    - [ ] Sunrise
-    - [ ] Sunset
+    - [x] High
+    - [x] Low
+    - [x] Sunrise
+    - [x] Sunset
     - [ ] Rain
-    - [ ] Have vars for location
+    - [x] Have vars for location
   - [ ] Quote
 - [ ] Display date
 - [ ] Set up sleeping logic

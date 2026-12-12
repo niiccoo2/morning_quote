@@ -35,7 +35,7 @@
 // select the display class and display driver class in the following file (new style):
 #include "GxEPD2_display_selection_new_style.h"
 
-#define NUMBER_OF_DISPLAY_ITEMS 3
+#define NUMBER_OF_DISPLAY_ITEMS 5
 
 // alternately you can copy the constructor from GxEPD2_display_selection.h or GxEPD2_display_selection_added.h to here
 // e.g. for Wemos D1 mini:
@@ -46,6 +46,7 @@
 void displayData(String output[NUMBER_OF_DISPLAY_ITEMS]);
 void displayDataSingle(String weatherResponse, uint16_t x = -1, uint16_t y = -1);
 String readWeather(const char *serverName);
+String fetchQuote();
 void cleanWeather(String output[]);
 String convert24TimeTo12(String inputTime);
 String split(String inputString, String delimiter, int whatFreakingNumberIWantBecauseICantReturnAnArray);
@@ -67,7 +68,7 @@ void setup()
 
   displayDataSingle("Loading new data..."); // need to figure out how to get this working
 
-  String output[10] = {};
+  String output[10] = {}; // for some reason, making this NUMBER_OF_DISPLAY_ITEMS long instead of 10 traps it in a loop...
 
   delay(5000);
 
@@ -125,13 +126,17 @@ void cleanWeather(String output[])
 
   String sunrise = String("Sunrise: ") + convert24TimeTo12(doc["daily"]["sunrise"]);
   String sunset = String("Sunset: ") + convert24TimeTo12(doc["daily"]["sunset"]);
-  String tempMax = String("High: ") + doc["daily"]["temperature_2m_max"][0] + String("°");
-  String tempLow = String("Low: ") + doc["daily"]["temperature_2m_law"][0] + String("°");
+  String tempMax = String("High: ") + String(doc["daily"]["temperature_2m_max"][0]) + String("F");
+  String tempLow = String("Low: ") + String(doc["daily"]["temperature_2m_min"][0]) + String("F");
+  String rain = String("Chance of rain: ") + String(doc["daily"]["precipitation_probability_max"][0]) + String("%");
+  String quote = fetchQuote();
 
   output[0] = sunrise;
   output[1] = sunset;
   output[2] = tempMax;
   output[3] = tempLow;
+  output[4] = rain;
+  output[5] = quote;
 };
 
 String convert24TimeTo12(String inputTime) // example of desired conversion: "2026-12-05T06:59" => 6:59AM
@@ -185,7 +190,7 @@ String split(String inputString, String delimiter, int whatFreakingNumberIWantBe
 };
 
 // displays everything in the array
-void displayData(String output[10])
+void displayData(String output[NUMBER_OF_DISPLAY_ITEMS])
 {
   display.setRotation(3);
   display.setFont(&FreeMonoBold9pt7b);
@@ -201,7 +206,7 @@ void displayData(String output[10])
       display.getTextBounds(output[i], 0, 0, &tbx, &tby, &tbw, &tbh);
       // center the bounding box by transposition of the origin:
       int x = ((display.width() - tbw) / 2) - tbx;
-      int y = (i + 1) * (display.height() / (NUMBER_OF_DISPLAY_ITEMS + 1));
+      int y = (i + 1) * (display.height() / (NUMBER_OF_DISPLAY_ITEMS + 2));
 
       // display.fillScreen(GxEPD_WHITE);
       display.setCursor(x, y);
@@ -237,6 +242,38 @@ void displayDataSingle(String weatherResponse, uint16_t x, uint16_t y)
     display.print(weatherResponse);
   } while (display.nextPage());
 };
+
+String fetchQuote()
+{
+  WiFiClient client;
+  HTTPClient http;
+
+  http.begin(client, "http://zenquotes.io/api/today");
+
+  // Send HTTP POST request
+  int httpResponseCode = http.GET();
+
+  String payload = "{}";
+
+  if (httpResponseCode > 0)
+  {
+    Serial.print("HTTP Response code: ");
+    Serial.println(httpResponseCode);
+    payload = http.getString();
+  }
+  else
+  {
+    Serial.print("Error code: ");
+    Serial.println(httpResponseCode);
+  }
+  // Free resources
+  http.end();
+
+  JsonDocument doc;
+  deserializeJson(doc, payload);
+
+  return String("\"") + String(doc["q"]) + String("\" —") + String(doc["a"]);
+}
 
 void loop() {
 
