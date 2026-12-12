@@ -55,3 +55,5 @@ There's no magic involved, these are plain C defines.
 ```
 
 Now gotta figure out how to run multiple display commands without clearing the screen. Aghhhh, why is this so hard...
+
+Not writing the cleanest code now, as I just want this to work, but I think I found a decent way to pass everything into the print function. It isn't a great way in my opinion, but it works.

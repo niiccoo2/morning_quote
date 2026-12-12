@@ -35,15 +35,18 @@
 // select the display class and display driver class in the following file (new style):
 #include "GxEPD2_display_selection_new_style.h"
 
+#define NUMBER_OF_DISPLAY_ITEMS 3
+
 // alternately you can copy the constructor from GxEPD2_display_selection.h or GxEPD2_display_selection_added.h to here
 // e.g. for Wemos D1 mini:
 // GxEPD2_BW<GxEPD2_154_D67, GxEPD2_154_D67::HEIGHT> display(GxEPD2_154_D67(/*CS=D8*/ SS, /*DC=D3*/ 0, /*RST=D4*/ 2, /*BUSY=D2*/ 4)); // GDEH0154D67
 
 // for handling alternative SPI pins (ESP32, RP2040) see example GxEPD2_Example.ino
 
-void displayData(String weatherResponse, uint16_t x = -1, uint16_t y = -1);
+void displayData(String output[NUMBER_OF_DISPLAY_ITEMS]);
+void displayDataSingle(String weatherResponse, uint16_t x = -1, uint16_t y = -1);
 String readWeather(const char *serverName);
-void printCleanWeather();
+void cleanWeather(String output[]);
 String convert24TimeTo12(String inputTime);
 String split(String inputString, String delimiter, int whatFreakingNumberIWantBecauseICantReturnAnArray);
 
@@ -62,7 +65,9 @@ void setup()
   // display.init(115200); // default 10ms reset pulse, e.g. for bare panels with DESPI-C02
   display.init(115200, true, 2, false); // USE THIS for Waveshare boards with "clever" reset circuit, 2ms reset pulse
 
-  displayData("Loading new data...");
+  displayDataSingle("Loading new data..."); // need to figure out how to get this working
+
+  String output[10] = {};
 
   delay(5000);
 
@@ -70,13 +75,14 @@ void setup()
 
   while (WiFi.status() != WL_CONNECTED)
   { // Wait for the Wi-Fi to connect
-    delay(5000);
+    delay(1000);
   }
 
-  printCleanWeather();
+  cleanWeather(output); // should be saving all the data we need to print
 
-  // display.setCursor(100, 300);
-  // display.print("Does this john work?");
+  // then print everything in output here
+
+  displayData(output);
 
   display.hibernate();
 }
@@ -110,18 +116,22 @@ String readWeather(const char *serverName)
   return payload;
 }
 
-void printCleanWeather()
+void cleanWeather(String output[])
 {
   String weatherResponse = readWeather(forecastServer);
 
   JsonDocument doc;
   deserializeJson(doc, weatherResponse);
 
-  String sunRise = String("Sunrise: ") + convert24TimeTo12(doc["daily"]["sunrise"]);
-  String sunSet = String("Sunset: ") + convert24TimeTo12(doc["daily"]["sunset"]);
+  String sunrise = String("Sunrise: ") + convert24TimeTo12(doc["daily"]["sunrise"]);
+  String sunset = String("Sunset: ") + convert24TimeTo12(doc["daily"]["sunset"]);
+  String tempMax = String("High: ") + doc["daily"]["temperature_2m_max"][0] + String("°");
+  String tempLow = String("Low: ") + doc["daily"]["temperature_2m_law"][0] + String("°");
 
-  displayData(sunRise, -1, 200); // -1 is the default, but says to center it. Not sure if there is a better way to tell it to just use default...
-  displayData(sunSet, -1, 220);
+  output[0] = sunrise;
+  output[1] = sunset;
+  output[2] = tempMax;
+  output[3] = tempLow;
 };
 
 String convert24TimeTo12(String inputTime) // example of desired conversion: "2026-12-05T06:59" => 6:59AM
@@ -174,7 +184,33 @@ String split(String inputString, String delimiter, int whatFreakingNumberIWantBe
   return strs[whatFreakingNumberIWantBecauseICantReturnAnArray];
 };
 
-void displayData(String weatherResponse, uint16_t x, uint16_t y)
+// displays everything in the array
+void displayData(String output[10])
+{
+  display.setRotation(3);
+  display.setFont(&FreeMonoBold9pt7b);
+  display.setTextColor(GxEPD_BLACK);
+  int16_t tbx, tby;
+  uint16_t tbw, tbh;
+  display.setFullWindow();
+  display.firstPage();
+  do
+  {
+    for (int i = 0; i <= NUMBER_OF_DISPLAY_ITEMS; i++) // for each thing in list
+    {
+      display.getTextBounds(output[i], 0, 0, &tbx, &tby, &tbw, &tbh);
+      // center the bounding box by transposition of the origin:
+      int x = ((display.width() - tbw) / 2) - tbx;
+      int y = (i + 1) * (display.height() / (NUMBER_OF_DISPLAY_ITEMS + 1));
+
+      // display.fillScreen(GxEPD_WHITE);
+      display.setCursor(x, y);
+      display.print(output[i]);
+    }
+  } while (display.nextPage());
+};
+
+void displayDataSingle(String weatherResponse, uint16_t x, uint16_t y)
 {
   display.setRotation(3);
   display.setFont(&FreeMonoBold9pt7b);
